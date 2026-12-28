@@ -16,7 +16,9 @@
 /SPEC.md
 
 # Локальные служебные файлы и артефакты инструментов
-.claude/
+# В .claude/ публикуется только папка проектных скиллов (skills/), остальное — локально
+.claude/*
+!.claude/skills/
 .playwright-mcp/
 *.log
 .DS_Store

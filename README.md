@@ -17,6 +17,7 @@
 - [Возможности сайта](#возможности-сайта)
 - [Технологии](#технологии)
 - [Локальный запуск](#локальный-запуск)
+- [Скилл для Claude Code](#скилл-для-claude-code)
 - [Структура репозитория](#структура-репозитория)
 - [Форма заявки](#форма-заявки)
 - [Изображения и производительность](#изображения-и-производительность)
@@ -100,7 +101,7 @@
 | SEO | canonical, Open Graph, Twitter Card, JSON-LD (`SportsOrganization`, `SportsEvent`, `FAQPage`), `robots.txt`, `sitemap.xml` |
 | Иконки | `favicon.ico` (16/32/48), `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` 180×180, `icon-512.png`, `manifest.json` |
 | Деплой | Статический хостинг; пример конфигурации nginx для REG.RU — в `deploy/` |
-| Проверка | Chromium через Playwright; скрипты замера и сборки ассетов в репозиторий не входят |
+| Проверка | Статическая проверка — `check.mjs` из скилла; визуальные проверки — Chromium через Playwright. Скрипты замера и сборки ассетов в репозиторий не входят |
 
 Цветовая палитра взята из логотипа: `#0B3E6B` (глубокий синий), `#0E93D8` (синий), `#FA9020` / `#FA9021` (оранжевый CTA). Текстовые акценты — `#076A9E` и `#A65300`.
 
@@ -118,7 +119,7 @@ python -m http.server 8000
 npx serve .
 ```
 
-Открыть <http://localhost:8000>.
+Открыть <http://localhost:8000>. Для проверки MIME, 404 и `robots.txt` удобнее сервер из скилла: `node .claude/skills/ezdovoysport27-site/scripts/serve.mjs` (см. «Скилл для Claude Code»).
 
 Можно открыть и `index.html` двойным кликом, но локальный сервер точнее: он отдаёт корректные MIME-типы для AVIF/WebP/woff2 и обслуживает абсолютные пути вроде `/favicon.ico` и `/css/fonts.css`, которые используются на служебных страницах.
 
@@ -126,6 +127,42 @@ npx serve .
 
 - политика — <http://localhost:8000/privacy.html>;
 - 404 — <http://localhost:8000/404.html> или несуществующий адрес, если локальный сервер поддерживает `error_page` (например, nginx из `deploy/`).
+
+## Скилл для Claude Code
+
+В папке [`.claude/skills/ezdovoysport27-site/`](.claude/skills/ezdovoysport27-site/) лежит проектный скилл для Claude Code. Claude Code подхватывает его автоматически при работе с репозиторием; вручную его можно вызвать командой `/ezdovoysport27-site` или просто поставить задачу по сайту.
+
+Скилл помогает:
+
+- понять структуру страницы, стилей, скриптов и связанных данных;
+- запустить локальный сервер и проверить сайт;
+- безопасно вносить правки в HTML/CSS/JS и контент, не выдумывая факты;
+- обновлять README и проверять ссылки и якоря;
+- проверять ошибки статически и в браузере;
+- готовить проект к публикации в GitHub и выкладке на хостинг.
+
+Состав:
+
+```text
+.claude/skills/ezdovoysport27-site/
+├── SKILL.md                  # основные правила и сценарии работы
+├── references/
+│   ├── project-map.md        # карта секций, JS, ассетов и связей контента
+│   ├── checks.md             # проверки, ручной чек-лист, типичные ошибки
+│   └── publish.md            # обновление README, git и выкладка
+└── scripts/
+    ├── serve.mjs             # локальный сервер (Node 18+, без зависимостей)
+    └── check.mjs             # статическая проверка проекта
+```
+
+Запуск скриптов из корня репозитория:
+
+```bash
+node .claude/skills/ezdovoysport27-site/scripts/serve.mjs
+node .claude/skills/ezdovoysport27-site/scripts/check.mjs
+```
+
+Скилл — часть репозитория, но не сайта: на хостинг его выкладывать не нужно. Локальный `.claude/settings.local.json` и остальные файлы `.claude/` вне `skills/` по-прежнему игнорируются.
 
 ## Структура репозитория
 
@@ -165,6 +202,12 @@ npx serve .
 ├── deploy/
 │   ├── nginx.conf              # пример конфигурации: SSL, редиректы, HSTS, кэш, 404
 │   └── README.md               # пошаговая инструкция по выкладке и проверке
+├── .claude/
+│   └── skills/
+│       └── ezdovoysport27-site/ # проектный скилл для Claude Code
+│           ├── SKILL.md
+│           ├── references/     # project-map.md, checks.md, publish.md
+│           └── scripts/        # serve.mjs, check.mjs
 ├── screenshots/                # 7 скриншотов для README (десктоп и мобильные)
 ├── README.md
 └── .gitignore
@@ -178,9 +221,9 @@ npx serve .
 - архив `*.zip` (~137 МБ);
 - исходные PNG логотипа (включая копию с кириллическим именем) — оставлены оптимизированные версии;
 - внутренние рабочие материалы (остаются локально, не публикуются);
-- локальные служебные папки `.playwright-mcp/` и `.claude/`, логи и системный мусор.
+- локальные служебные файлы `.claude/settings.local.json` и остальное содержимое `.claude/` вне `skills/`, папка `.playwright-mcp/`, логи и системный мусор. Папка `.claude/skills/` с проектным скиллом отслеживается.
 
-`deploy/`, `screenshots/` и `README.md` на продакшен выкладывать не обязательно.
+`deploy/`, `screenshots/`, `README.md`, `.gitignore` и `.claude/` на продакшен выкладывать не обязательно.
 
 ## Форма заявки
 
@@ -275,7 +318,7 @@ npx serve .
 
 ## Деплой
 
-Сайт статический: на хостинг загружается содержимое корня, кроме `deploy/`, `screenshots/`, `README.md` и `.gitignore`. Обязательно нужны `index.html`, `404.html`, `privacy.html`, `robots.txt`, `sitemap.xml`, `manifest.json`, иконки, `css/` (вместе с `fonts/`), `js/`, `images/web/` и `logo/`.
+Сайт статический: на хостинг загружается содержимое корня, кроме `deploy/`, `screenshots/`, `README.md`, `.gitignore` и `.claude/`. Обязательно нужны `index.html`, `404.html`, `privacy.html`, `robots.txt`, `sitemap.xml`, `manifest.json`, иконки, `css/` (вместе с `fonts/`), `js/`, `images/web/` и `logo/`.
 
 Пошаговая инструкция для REG.RU — в [`deploy/README.md`](deploy/README.md), пример конфигурации nginx — в [`deploy/nginx.conf`](deploy/nginx.conf):
 
@@ -293,6 +336,7 @@ npx serve .
 ### Что проверено
 
 - Chromium (Playwright), десктоп 1440 × 900 и мобильный 390 × 844: горизонтального скролла нет, консоль без ошибок (кроме ожидаемого 404 при проверке несуществующего адреса).
+- Статическая проверка `node .claude/skills/ezdovoysport27-site/scripts/check.mjs`: обязательные файлы, локальные ссылки и ассеты, якоря, один `<h1>`, совпадение FAQ с JSON-LD, `manifest.json`, `sitemap.xml`/`robots.txt`, ссылки README, секреты и запрещённые к публикации файлы.
 - Шрифты загружаются из `css/fonts/`, запросов к Google Fonts нет.
 - Hero и все 10 фото галереи после прокрутки загружаются в AVIF; фон событий — `events-bg.avif`.
 - Лайтбокс открывается и закрывается, после закрытия `src` удаляется; FAQ открывает только один пункт, текст ответа про бесплатность совпадает с согласованным.

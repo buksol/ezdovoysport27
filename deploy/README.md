@@ -23,7 +23,7 @@ images/web/
 logo/
 ```
 
-`deploy/`, `screenshots/`, `README.md` и `.gitignore` на прод не нужны: они не связаны со страницей.
+`deploy/`, `screenshots/`, `README.md`, `.gitignore` и `.claude/` на прод не нужны: они не связаны со страницей.
 
 ## 2. HTTPS
 
