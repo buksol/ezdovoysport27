@@ -1,0 +1,23 @@
+# Тяжёлые исходники: страница использует только images/web/
+/images/*.jpg
+/images/*.jpeg
+/images/*.png
+*.zip
+
+# Исходные PNG логотипа (в репозитории — только оптимизированные версии)
+/logo/*.png
+!/logo/ceskh-logo-96.png
+!/logo/ceskh-logo-192.png
+!/logo/ceskh-logo-256.png
+!/logo/ceskh-logo-512.png
+
+# Внутренние материалы проекта — остаются локально, в репозиторий не входят
+/docs/
+/SPEC.md
+
+# Локальные служебные файлы и артефакты инструментов
+.claude/
+.playwright-mcp/
+*.log
+.DS_Store
+Thumbs.db
